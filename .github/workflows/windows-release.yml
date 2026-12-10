@@ -1,0 +1,34 @@
+name: FunASR Windows release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: funasr-windows-release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:desktop
+      - run: npm run build:win
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Add build files to a draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $name = 'v' + (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $assetArgs = @(Get-ChildItem dist -File | Where-Object Name -Match '\.(exe|zip|sha256)$' | ForEach-Object FullName)
+          gh release create $name --draft --title "FunASR Desktop $name" --target $env:GITHUB_SHA --generate-notes @assetArgs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

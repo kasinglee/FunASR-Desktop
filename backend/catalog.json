@@ -1,0 +1,20 @@
+{
+  "assets": {
+    "nano": {"ms":"FunAudioLLM/Fun-ASR-Nano-2512","hf":"funasr/Fun-ASR-Nano-2512","files":["config.yaml","model.pt","multilingual.tiktoken","Qwen3-0.6B/config.json","Qwen3-0.6B/tokenizer.json"]},
+    "sense": {"ms":"iic/SenseVoiceSmall","hf":"FunAudioLLM/SenseVoiceSmall","files":["config.yaml","model.pt","chn_jpn_yue_eng_ko_spectok.bpe.model","am.mvn"]},
+    "paraformer": {"ms":"iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch","hf":"funasr/paraformer-zh","files":["config.yaml","model.pt","am.mvn","tokens.json"]},
+    "streaming": {"ms":"iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-online","hf":"funasr/paraformer-zh-streaming","files":["config.yaml","model.pt","am.mvn","tokens.json"]},
+    "vad": {"ms":"iic/speech_fsmn_vad_zh-cn-16k-common-pytorch","files":["config.yaml","model.pt","am.mvn"]},
+    "punc": {"ms":"iic/punc_ct-transformer_cn-en-common-vocab471067-large","files":["config.yaml","model.pt","tokens.json"]},
+    "moss": {"hf":"OpenMOSS-Team/MOSS-Transcribe-Diarize","files":["config.json","tokenizer.json","model-00000-of-00001.safetensors","modeling_moss_transcribe_diarize.py","processing_moss_transcribe_diarize.py","configuration_moss_transcribe_diarize.py"]},
+    "community": {"hf":"pyannote/speaker-diarization-community-1","local":"pyannote-community/speaker-diarization-community-1","files":["config.yaml","segmentation/pytorch_model.bin","embedding/pytorch_model.bin","plda/plda.npz","plda/xvec_transform.npz"]}
+  },
+  "models": [
+    {"id":"sense","name":"SenseVoiceSmall","description":"轻量多语言识别，适合快速转录。","assets":["sense","vad"]},
+    {"id":"nano","name":"Fun-ASR-Nano-2512","description":"多语言转录、字级时间戳和热词。","assets":["nano","vad"]},
+    {"id":"paraformer","name":"Paraformer-ZH","description":"中文识别，附带标点和时间轴。","assets":["paraformer","vad","punc"]},
+    {"id":"streaming","name":"Paraformer-ZH-Streaming","description":"以流式模型处理文件中的短语音片段。","assets":["streaming","vad","punc"]},
+    {"id":"moss","name":"MOSS-Transcribe-Diarize 0.9B","description":"转录并区分说话人，使用 Hugging Face 模型。","assets":["moss"]},
+    {"id":"community","name":"Fun-ASR-Nano + Community-1","description":"转录并区分说话人。首次下载 Community-1 需接受 Hugging Face 模型条款。","assets":["community","nano","vad"]}
+  ]
+}

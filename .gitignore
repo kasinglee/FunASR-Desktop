@@ -1,0 +1,15 @@
+/model/
+/ASR_Output/
+/node_modules/
+/dist/
+/stage/
+/.venv/
+/__pycache__/
+__pycache__/
+*.pyc
+*.log
+.env*
+*.pem
+/main.py
+/main2.py
+/speaker_diarization.py

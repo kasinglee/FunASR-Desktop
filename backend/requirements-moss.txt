@@ -1,0 +1,2 @@
+-r requirements.txt
+moss-transcribe-diarize @ https://github.com/OpenMOSS/MOSS-Transcribe-Diarize/archive/79c675f0670cc2f824bcbcdd98263704f40f1f7e.zip

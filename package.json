@@ -1,0 +1,19 @@
+{
+  "name": "funasr-desktop",
+  "productName": "FunASR Desktop",
+  "version": "0.1.0",
+  "description": "Local speech transcription and speaker diarization",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "node scripts/build-win.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:desktop": "electron . --ui-smoke"
+  },
+  "devDependencies": {
+    "electron": "44.9.0",
+    "rcedit": "5.0.2"
+  }
+}
