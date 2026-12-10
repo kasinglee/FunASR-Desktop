@@ -105,6 +105,8 @@ def load_asr(request, device):
                       progress_callback=None, **cfg):
             if model is self.model and kind in ("nano", "streaming"):
                 kwargs = {**(self.kwargs if kwargs is None else kwargs), "batch_size": 1}
+            if model is self.model and kind == "streaming":
+                cfg.update(is_final=True, cache={})
             result = super().inference(input, input_len, model, kwargs, key, progress_callback, **cfg)
             if model is self.vad_model and result:
                 self.speech = sorted(end - start for start, end in result[0].get("value", []))
@@ -124,7 +126,7 @@ def load_asr(request, device):
         del duration
         asr.start_file(report)
         result = asr.generate(input=str(wav), output_timestamp=True,
-                              sentence_timestamp=kind != "nano", hotword=request.get("hotword", ""),
+                              sentence_timestamp=kind in ("sense", "paraformer"), hotword=request.get("hotword", ""),
                               batch_size_s=0 if kind in ("nano", "streaming") else 60)
         name = "SenseVoiceSmall" if kind == "sense" else kind
         return _build_srt_entries(name, _normalize_to_segments(result))

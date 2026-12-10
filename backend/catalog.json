@@ -1,6 +1,6 @@
 {
   "assets": {
-    "nano": {"ms":"FunAudioLLM/Fun-ASR-Nano-2512","hf":"funasr/Fun-ASR-Nano-2512","files":["config.yaml","model.pt","multilingual.tiktoken","Qwen3-0.6B/config.json","Qwen3-0.6B/tokenizer.json"]},
+    "nano": {"ms":"FunAudioLLM/Fun-ASR-Nano-2512","hf":"FunAudioLLM/Fun-ASR-Nano-2512","files":["config.yaml","model.pt","multilingual.tiktoken","Qwen3-0.6B/config.json","Qwen3-0.6B/tokenizer.json"]},
     "sense": {"ms":"iic/SenseVoiceSmall","hf":"FunAudioLLM/SenseVoiceSmall","files":["config.yaml","model.pt","chn_jpn_yue_eng_ko_spectok.bpe.model","am.mvn"]},
     "paraformer": {"ms":"iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch","hf":"funasr/paraformer-zh","files":["config.yaml","model.pt","am.mvn","tokens.json"]},
     "streaming": {"ms":"iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-online","hf":"funasr/paraformer-zh-streaming","files":["config.yaml","model.pt","am.mvn","tokens.json"]},
