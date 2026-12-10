@@ -80,9 +80,9 @@ export class Runtime {
     hooks.log('初始化 Python 3.12 推理环境，依赖只需安装一次。');
     await fs.mkdir(path.dirname(folder), { recursive: true });
     await run(['venv', '--managed-python', '--allow-existing', '--python', '3.12', folder]);
-    const torchIndex = 'https://download.pytorch.org/whl/' + (device === 'cuda' ? 'cu126' : 'cpu');
+    const torchBackend = device === 'cuda' ? 'cu126' : 'cpu';
     const requirement = profile === 'asr' ? 'requirements.txt' : `requirements-${profile}.txt`;
-    await run(['pip', 'install', '--python', managed, '--index', 'pytorch=' + torchIndex,
+    await run(['pip', 'install', '--python', managed, '--torch-backend', torchBackend,
       '-r', requirement, 'torch==2.11.0', 'torchaudio==2.11.0']);
     const valid = await this.probe(managed, profile, device === 'cuda');
     if (!valid) throw new Error('Python 依赖安装后未通过检测。');
