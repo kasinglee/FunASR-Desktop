@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canonical, complete, copies, copyModels, inside, inventory, placeModel } from './models.mjs';
+import { canonical, complete, copies, copyModels, inside, inventory, placeModel, sourceFor, sourceLabels } from './models.mjs';
 import { exportResults } from './export.mjs';
 import { Runtime } from './runtime.mjs';
 import { checkUpdate, downloadUpdate, launchInstaller, repository } from './update.mjs';
@@ -116,7 +116,7 @@ function modelById(id) {
   return model;
 }
 
-async function resolveWeights(model, update) {
+async function resolveWeights(model, update, preferred = settings.source) {
   const set = {};
   let python;
   for (const [index, id] of model.assets.entries()) {
@@ -129,7 +129,7 @@ async function resolveWeights(model, update) {
       continue;
     }
     python ??= await getPython('asr', 'auto');
-    const source = asset[settings.source] ? settings.source : asset.ms ? 'ms' : 'hf';
+    const source = sourceFor(asset, preferred);
     const downloads = path.join(settings.modelRoot, '.downloads');
     await fs.mkdir(downloads, { recursive: true });
     if (!inside(await fs.realpath(settings.modelRoot), await fs.realpath(downloads))) throw new Error('模型下载目录链接超出所选根目录。');
@@ -142,7 +142,7 @@ async function resolveWeights(model, update) {
         await fs.cp(destination, stage, { recursive: true, dereference: true, force: false, errorOnExist: false });
       }
     }
-    report(`正在下载 ${id}（${index + 1}/${model.assets.length}）`, undefined, undefined, 'download');
+    report(`正在从 ${sourceLabels[source]} 获取 ${id}（${index + 1}/${model.assets.length}）`, undefined, undefined, 'download');
     const events = hooks(event => {
       if (event.kind === 'status') report(event.message, event.current, event.total, 'download');
     });
@@ -154,7 +154,7 @@ async function resolveWeights(model, update) {
       else if (bytes) report(`下载 ${id} · ${bytes[1]}`, Number(bytes[2]), 100, 'download');
       else log(line);
     };
-    await runtime.request(python, { action: 'download', asset, source, target: stage }, events);
+    await runtime.request(python, { action: 'download', asset, source, sourceLabel: sourceLabels[source], target: stage }, events);
     set[id] = await placeModel(stage, settings.modelRoot, asset, source);
   }
   return set;
@@ -224,7 +224,7 @@ function connect() {
   handle('save-options', options => {
     if (busy) throw new Error('请先结束当前任务。');
     const patch = {};
-    if (['ms', 'hf'].includes(options.source)) patch.source = options.source;
+    if (['ms', 'hf', 'hf-cn'].includes(options.source)) patch.source = options.source;
     if (['dark', 'light', 'system'].includes(options.theme)) patch.theme = options.theme;
     if (options.python === '') patch.python = '';
     return saveSettings(patch);
@@ -250,16 +250,17 @@ function connect() {
           (done, total) => report('正在复制本地模型参数', done, total, 'download'), local);
       }
       await fs.mkdir(root, { recursive: true });
-      const previousRoots = response === 0 ? settings.previousRoots.filter(item => item !== settings.modelRoot) : cacheRoots();
-      await saveSettings({ modelRoot: root, previousRoots: previousRoots.filter(item => item !== root) });
+      const previousRoots = [...new Set([settings.modelRoot, ...cacheRoots()])].filter(item => item !== root);
+      await saveSettings({ modelRoot: root, previousRoots });
       report('模型目录已切换', 1, 1, 'done');
       return settings;
     });
   });
   handle('open-model-root', () => shell.openPath(settings.modelRoot));
-  handle('model-download', (id, update) => operation(update ? '正在更新模型' : '正在准备模型', async () => {
+  handle('model-download', (id, update, source) => operation(update ? '正在更新模型' : '正在准备模型', async () => {
+    if (!Object.hasOwn(sourceLabels, source)) throw new Error('请选择有效的下载来源。');
     const model = modelById(id);
-    await resolveWeights(model, update === true);
+    await resolveWeights(model, update === true, source);
     report('模型已就绪', 1, 1, 'done');
   }));
   handle('model-delete', id => operation('正在移除本地模型', async () => {
@@ -363,7 +364,7 @@ async function start() {
   data = app.getPath('userData');
   await fs.mkdir(data, { recursive: true });
   if (!app.isPackaged && await fs.stat(legacyRoot).then(info => info.isDirectory(), () => false)) legacy = legacyRoot;
-  settings = { modelRoot: legacy || path.join(data, 'models'), source: 'ms', theme: 'system', python: '', previousRoots: [] };
+  settings = { modelRoot: legacy || path.join(data, 'models'), source: 'ms', theme: 'dark', python: '', previousRoots: [] };
   try { Object.assign(settings, JSON.parse(await fs.readFile(path.join(data, 'settings.json'), 'utf8'))); }
   catch (error) { if (error.code !== 'ENOENT') log('设置读取失败：' + error.message); }
   if (!Array.isArray(settings.previousRoots)) settings.previousRoots = [];
@@ -371,10 +372,12 @@ async function start() {
   runtime = new Runtime({ backend, data, packaged: app.isPackaged, uv: path.join(resources, 'tools', 'uv.exe') });
   connect();
   Menu.setApplicationMenu(null);
+  const screenshot = smoke ? process.env.FUNASR_SMOKE_SCREENSHOT : '';
   window = new BrowserWindow({ width: 1130, height: 800, minWidth: 770, minHeight: 600, show: !smoke,
-    backgroundColor: '#1b1c1e', title: 'FunASR Desktop',
-    icon: app.isPackaged ? path.join(project, 'desktop', 'FunASR.ico') : path.join(project, 'windows', 'FunASR.ico'),
-    webPreferences: { preload: path.join(project, 'desktop', 'preload.cjs'), contextIsolation: true, sandbox: true } });
+    backgroundColor: '#181818', title: 'FunASR Desktop',
+    icon: path.join(project, 'desktop', 'ui', 'FunASR.ico'),
+    webPreferences: { preload: path.join(project, 'desktop', 'preload.cjs'), contextIsolation: true, sandbox: true,
+      offscreen: Boolean(screenshot) } });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', event => event.preventDefault());
   window.on('close', event => {
@@ -388,6 +391,19 @@ async function start() {
     await fs.writeFile(health, app.getVersion(), { flag: 'wx' });
   }
   if (smoke) {
+    if (screenshot && path.isAbsolute(screenshot)) {
+      await window.webContents.executeJavaScript('window.funAsrReady');
+      await window.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+      const frame = await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Timed out waiting for the UI to paint.')), 5000);
+        window.webContents.once('paint', (_event, _dirty, image) => {
+          clearTimeout(timer);
+          resolve(image);
+        });
+        window.webContents.invalidate();
+      });
+      await fs.writeFile(screenshot, frame.toPNG());
+    }
     const audio = process.env.FUNASR_SMOKE_AUDIO;
     let verifiedTranscription = false;
     if (audio && path.isAbsolute(audio)) {
@@ -401,14 +417,48 @@ async function start() {
     }
     const result = await window.webContents.executeJavaScript(`(async () => {
       await window.funAsrReady;
+      const version = document.querySelector('#version');
+      const settings = document.querySelector('#settings-trigger');
+      const update = document.querySelector('#update-shortcut');
+      if (!version.textContent.startsWith('v') || version.nextElementSibling !== update
+          || update.nextElementSibling !== settings || !update.hidden
+          || !document.querySelector('.brand img').naturalWidth
+          || document.querySelector('.page-header p')) return 'brand';
+      settings.click();
+      if (document.querySelector('#settings').hidden || !document.querySelector('#queue-panel').hidden) return 'settings';
       document.querySelector('[data-view=models]').click();
       if (document.querySelector('#models').hidden || document.querySelectorAll('#model-list article').length !== 6) return 'models';
+      const community = [...document.querySelectorAll('#model-list article')].find(row => row.textContent.includes('Community-1'));
+      community.querySelector('button.model-action').click();
+      const providers = [...document.querySelector('#model-source').options].map(option => option.value);
+      const communityState = (await window.asr.invoke('models')).find(model => model.id === 'community');
+      if (!document.querySelector('#model-source-dialog').open ||
+          (!communityState.primaryPresent || communityState.ready) &&
+          !['hf', 'hf-cn', 'hf-community'].every(provider => providers.includes(provider))) return 'sources';
+      document.querySelector('#close-model-source').click();
+      document.querySelector('[data-view=workspace]').click();
+      if (document.querySelector('#workspace').hidden || document.querySelector('#queue-panel').hidden) return 'workspace';
       document.querySelector('#diagnostic-toggle').click();
       if (!document.querySelector('#diagnostics').open) return 'diagnostics';
       return 'ok';
     })()`);
-    const ok = result === 'ok' && (!audio || verifiedTranscription);
-    process.stdout.write('Electron smoke: ' + result + (audio ? ', transcription: ' + verifiedTranscription : '') + '\n',
+    let hasUpdate = false;
+    if (result === 'ok') {
+      await window.webContents.executeJavaScript(`{
+        document.querySelector('#diagnostics').close();
+        window.updateSmoke = new Promise(resolve => window.asr.on('update', () => {
+          const update = document.querySelector('#update-shortcut');
+          update.click();
+          resolve(!update.hidden && !document.querySelector('#settings').hidden);
+        }));
+        void 0;
+      }`);
+      send('update', { version: '99.0.0' });
+      hasUpdate = await window.webContents.executeJavaScript('window.updateSmoke');
+    }
+    const ok = result === 'ok' && hasUpdate && (!audio || verifiedTranscription);
+    process.stdout.write('Electron smoke: ' + result + ', update: ' + hasUpdate +
+      (audio ? ', transcription: ' + verifiedTranscription : '') + '\n',
       () => app.exit(ok ? 0 : 1));
   } else if (!health && isInstalled()) {
     setTimeout(async () => {
@@ -421,6 +471,7 @@ async function start() {
 }
 
 app.setName('FunASR Desktop');
+if (smoke && process.env.FUNASR_SMOKE_SCREENSHOT) app.disableHardwareAcceleration();
 if (smoke) app.setPath('userData', await fs.mkdtemp(path.join(os.tmpdir(), 'funasr-ui-smoke-')));
 if (!app.requestSingleInstanceLock()) {
   app.quit();

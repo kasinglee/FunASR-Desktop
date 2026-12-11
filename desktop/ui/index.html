@@ -10,54 +10,52 @@
 <body>
   <aside class="sidebar">
     <header class="brand">
-      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-      <div><strong>FunASR</strong><small>Desktop</small></div>
+      <img class="brand-mark" src="./FunASR.ico" alt="" width="34" height="34">
+      <strong>FunASR</strong>
+      <div class="brand-controls">
+        <span id="version" class="version"></span>
+        <button id="update-shortcut" hidden>更新</button>
+        <button id="settings-trigger" class="quiet" data-view="settings" aria-label="设置" title="设置">&#9881;&#65038;</button>
+      </div>
     </header>
     <nav aria-label="工作区">
-      <button data-view="workspace" class="nav-active"><span class="nav-icon" aria-hidden="true">≋</span>转录工作台</button>
-      <button data-view="models"><span class="nav-icon" aria-hidden="true">▤</span>模型管理</button>
-      <button data-view="settings"><span class="nav-icon" aria-hidden="true">⚙</span>设置</button>
+      <button data-view="workspace" class="nav-active" aria-current="page">转录工作台</button>
+      <button data-view="models">模型管理</button>
     </nav>
+    <section id="queue-panel" aria-labelledby="queue-heading">
+      <div class="card-header"><h2 id="queue-heading">文件队列 <small id="file-count">0</small></h2><button id="clear-queue" class="quiet" disabled>清空</button></div>
+      <div id="drop" class="drop" aria-label="拖入音频或视频">
+        <strong>拖入音频或视频</strong>
+        <div class="actions"><button id="pick-files">选择文件</button><button id="pick-folder">添加目录</button></div>
+      </div>
+      <ul id="queue" class="queue" hidden></ul>
+    </section>
     <div class="sidebar-footer">
       <button id="diagnostic-toggle" class="diagnostic-toggle"><span aria-hidden="true">&gt;_</span> 运行诊断</button>
-      <span id="version" class="version"></span>
     </div>
   </aside>
   <main>
     <div id="notice" class="notice" role="alert" hidden></div>
-    <div id="update-banner" class="notice update-banner" hidden><span></span><button type="button">查看更新</button></div>
 
     <section id="workspace" class="page">
-      <header class="page-header"><div><h1>转录工作台</h1><p>导入音频或视频，在本机生成文字和字幕。</p></div></header>
+      <header class="page-header">
+        <h1>转录结果</h1>
+        <div class="actions"><button id="copy-result" disabled>复制</button><button id="export-result" class="primary" disabled>导出</button></div>
+      </header>
       <div class="workspace-grid">
-        <div class="column">
-          <article class="card">
-            <div class="card-header"><h2>文件队列 <small id="file-count">0</small></h2><button id="clear-queue" class="quiet" disabled>清空</button></div>
-            <div id="drop" class="drop" aria-label="拖入文件">
-              <span class="drop-icon" aria-hidden="true">↑</span>
-              <strong>拖入音频或视频</strong>
-              <div class="actions"><button id="pick-files">选择文件</button><button id="pick-folder" class="quiet">添加目录</button></div>
-            </div>
-            <ul id="queue" class="queue" hidden></ul>
-          </article>
-          <article class="card">
-            <div class="card-header">
-              <h2>转录结果</h2><div class="actions"><button id="copy-result" class="quiet" disabled>复制</button><button id="export-result" disabled>导出</button></div>
-            </div>
-            <div id="empty-result" class="placeholder">完成转录后，文字会显示在这里。</div>
-            <div id="result-list" class="result-list" hidden></div>
-            <div id="saved-files" class="saved-files" hidden></div>
-          </article>
+        <div class="results">
+          <div id="empty-result" class="placeholder">暂无转录结果</div>
+          <div id="result-list" class="result-list" hidden></div>
+          <div id="saved-files" class="saved-files" hidden></div>
         </div>
-        <div class="column">
-          <article class="card options">
+        <div class="workspace-options">
+          <section class="options">
             <h2>转录配置</h2>
-            <label>识别模型<select id="model"></select></label>
-            <p id="model-hint" class="muted small"></p>
+            <label><span class="field-heading">识别模型 <span id="model-hint"></span></span><select id="model"></select></label>
             <label>计算设备<select id="device"><option value="auto">自动选择</option><option value="cpu">CPU</option><option value="cuda">NVIDIA CUDA</option></select></label>
             <details class="advanced"><summary>高级参数</summary><label>热词<input id="hotword" placeholder="用空格分隔"></label></details>
-          </article>
-          <article class="card options">
+          </section>
+          <section class="options">
             <h2>完成后导出</h2>
             <label>格式<select id="format"><option value="UI">仅预览</option><option value="TXT">纯文本 · TXT</option><option value="SRT">字幕 · SRT</option><option value="LRC">歌词文本 · LRC</option><option value="ASS">样式字幕 · ASS</option><option value="JSON">结构化 · JSON</option><option value="AI">AI 简化文本 · TXT</option></select></label>
             <div id="output-options" hidden>
@@ -66,38 +64,49 @@
               <label id="merge-field" class="check"><input type="checkbox" id="merge-output">合并为一个文本文件</label>
             </div>
             <button id="start" class="primary start" disabled>开始转录</button>
-          </article>
+          </section>
         </div>
       </div>
     </section>
 
     <section id="models" class="page" hidden>
-      <header class="page-header"><div><h1>模型管理</h1><p>查看可用参数，并按需下载、更新或移除模型。</p></div><button id="refresh-models">刷新</button></header>
+      <header class="page-header"><h1>模型管理</h1><button id="refresh-models">刷新</button></header>
+      <div class="page-body">
       <article class="card storage">
         <div><h2>模型存储目录</h2><p id="model-root" class="path-copy"></p></div>
         <div class="actions"><button id="open-models" class="quiet">打开</button><button id="change-root">更改目录</button></div>
       </article>
       <div id="model-list" class="model-list"></div>
+      </div>
     </section>
 
     <section id="settings" class="page" hidden>
-      <header class="page-header"><div><h1>设置</h1><p>管理外观、推理环境和应用更新。</p></div></header>
+      <header class="page-header"><h1>设置</h1></header>
+      <div class="page-body">
       <article class="card settings-card">
         <h2>常规</h2>
         <label>外观<select id="theme"><option value="system">跟随系统</option><option value="dark">深色</option><option value="light">浅色</option></select></label>
-        <label>首选下载源<select id="source"><option value="ms">ModelScope</option><option value="hf">Hugging Face</option></select></label>
+        <label>首选下载源<select id="source"><option value="ms">ModelScope（国内）</option><option value="hf">Hugging Face 官方</option><option value="hf-cn">HF-Mirror（国内镜像）</option></select></label>
         <div class="setting-row"><div><strong>Python 环境</strong><p id="python-path" class="muted path-copy"></p></div><div class="actions"><button id="reset-python" class="quiet">自动</button><button id="select-python">选择解释器</button></div></div>
       </article>
       <article class="card settings-card">
         <h2>应用更新</h2>
         <div class="setting-row"><div><strong id="update-status">当前版本</strong><p id="update-detail" class="muted"></p></div><div class="actions"><button id="release-page" class="quiet">发布页</button><button id="check-update">检查更新</button><button id="install-update" class="primary" hidden>更新并重启</button></div></div>
       </article>
+      </div>
     </section>
   </main>
   <footer id="statusbar" class="statusbar">
     <div class="status-upper"><span id="status-dot" class="status-dot"></span><strong id="status-text" role="status">就绪</strong><span id="status-percent"></span><button id="cancel" class="quiet" hidden>停止</button></div>
     <progress id="progress" max="100" value="0" aria-label="当前任务进度" hidden></progress>
   </footer>
+  <dialog id="model-source-dialog" aria-labelledby="model-source-title">
+    <header class="card-header"><h2 id="model-source-title"></h2><button id="close-model-source" class="quiet">取消</button></header>
+    <div class="options">
+      <label>下载来源<select id="model-source"></select></label>
+      <button id="confirm-model-source" class="primary">继续</button>
+    </div>
+  </dialog>
   <dialog id="diagnostics" class="diagnostics">
     <header class="card-header"><h2>运行诊断</h2><div class="actions"><button id="copy-logs" class="quiet">复制日志</button><button id="close-logs">关闭</button></div></header>
     <pre id="logs" tabindex="0"></pre>
@@ -106,7 +115,6 @@
     <header class="card-header"><h2>导出转录结果</h2><button id="close-export" class="quiet">取消</button></header>
     <div class="options">
       <label>格式<select id="manual-format"><option value="AI">AI 简化文本 · TXT</option><option value="TXT">纯文本 · TXT</option><option value="SRT">字幕 · SRT</option><option value="LRC">歌词文本 · LRC</option><option value="ASS">样式字幕 · ASS</option><option value="JSON">结构化 · JSON</option></select></label>
-      <p id="ai-note" class="muted">按说话人和时序整理为紧凑文本，省略源文件名称和路径。</p>
       <label class="check" id="manual-merge-field"><input type="checkbox" id="manual-merge" checked>合并为一个文本文件</label>
       <button id="save-export" class="primary">选择目录并保存</button>
     </div>

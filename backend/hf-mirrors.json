@@ -1,0 +1,292 @@
+{
+  "FunAudioLLM/Fun-ASR-Nano-2512": {
+    "revision": "272c57b82523ada6fd87095e955f8e29100979ab",
+    "files": {
+      ".gitattributes": [
+        2161,
+        "0bb08f0d1369b2604a2de018bd9468aa0f7bb527"
+      ],
+      "Qwen3-0.6B/config.json": [
+        726,
+        "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd"
+      ],
+      "Qwen3-0.6B/generation_config.json": [
+        239,
+        "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+      ],
+      "Qwen3-0.6B/merges.txt": [
+        1671853,
+        "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+      ],
+      "Qwen3-0.6B/tokenizer.json": [
+        11422654,
+        "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      ],
+      "Qwen3-0.6B/tokenizer_config.json": [
+        9732,
+        "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+      ],
+      "Qwen3-0.6B/vocab.json": [
+        2776833,
+        "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      ],
+      "README.md": [
+        14586,
+        "218ec63aa1861f925127073975410a413cb6ee31"
+      ],
+      "README_zh.md": [
+        12216,
+        "dd4a1d0c4625ffd20d3f839797087436bc12adbb"
+      ],
+      "config.yaml": [
+        3140,
+        "1fb7aa3cff4496048cc80d1906c82e0ca5572ac1"
+      ],
+      "configuration.json": [
+        398,
+        "b64a3a55d35bcbe2cf4d31f2d3ef25a423d3ba2ebff203298c27fa055f3c7612"
+      ],
+      "model.pt": [
+        1971149431,
+        "55ae0d2fee369f0f11cce0795f6927934ad17cf11b278a7e56a51272074160bb"
+      ],
+      "multilingual.tiktoken": [
+        907395,
+        "ac47fe685d24565030965a94c0d98e00e0331eaa"
+      ]
+    }
+  },
+  "FunAudioLLM/SenseVoiceSmall": {
+    "revision": "3847d57b6bdf2dd8875cb1508d2af43d80a16bf7",
+    "files": {
+      ".gitattributes": [
+        1629,
+        "1ab759b35e8c85fde0b550ab0696a5818abd99c8"
+      ],
+      "README.md": [
+        11952,
+        "21ccb8d3bd78b977f6915ec907f866a217406c6a"
+      ],
+      "README_ja.md": [
+        15200,
+        "67a2c6032c5cd767b1a1d1fb6844e2efda93d660"
+      ],
+      "README_zh.md": [
+        9603,
+        "97475dec58ce34bba735d317d304ea8f7323f83c"
+      ],
+      "am.mvn": [
+        11203,
+        "681910cd1ab6458b61474cdbf0d1ac5e810f7b0d"
+      ],
+      "chn_jpn_yue_eng_ko_spectok.bpe.model": [
+        377341,
+        "aa87f86064c3730d799ddf7af3c04659151102cba548bce325cf06ba4da4e6a8"
+      ],
+      "config.yaml": [
+        1855,
+        "26bb9d3d20a09ff389c1ddb24865771d2312fc0f"
+      ],
+      "configuration.json": [
+        396,
+        "264d8171d2d6bfebf3c48d04bd325b34d9be1d9a"
+      ],
+      "demo.py": [
+        612,
+        "f18e7820c8f07ef8fe7a8174dfcb48ed948a6fa0"
+      ],
+      "model.pt": [
+        936291369,
+        "833ca2dcfdf8ec91bd4f31cfac36d6124e0c459074d5e909aec9cabe6204a3ea"
+      ],
+      "requirements.txt": [
+        96,
+        "e820ebedd088f8aded6e56810fdb61fcb8038baa"
+      ]
+    }
+  },
+  "funasr/paraformer-zh": {
+    "revision": "d7811ee3ac581fbcfdeb37c98c6ba674028433dc",
+    "files": {
+      ".gitattributes": [
+        1579,
+        "684ad6fd2c6e1825ace7def3199262793a149622"
+      ],
+      "README.md": [
+        3537,
+        "09724db9b2a03c1db73149e85e4bd03a6a1f279e"
+      ],
+      "am.mvn": [
+        11203,
+        "681910cd1ab6458b61474cdbf0d1ac5e810f7b0d"
+      ],
+      "config.yaml": [
+        2509,
+        "c0a9f403c8e62017afcd765e13006617f3e43471"
+      ],
+      "configuration.json": [
+        472,
+        "6f77310bef84268f6c82ca0adf36a43d695a50ea"
+      ],
+      "model.pt": [
+        880502012,
+        "5bba782a5e9196166233b9ab12ba04cadff9ef9212b4ff6153ed9290ff679025"
+      ],
+      "seg_dict": [
+        8287834,
+        "fb19e07f2870b09b08226a42d7d5d6d26a3f3a16"
+      ],
+      "tokens.json": [
+        93676,
+        "f8bc9c31ab1ba458aee5423fa24164958153f923"
+      ]
+    }
+  },
+  "funasr/paraformer-zh-streaming": {
+    "revision": "fd2af606b37d7fb8b3b8a218c5be5b07b53ef6ba",
+    "files": {
+      ".gitattributes": [
+        1579,
+        "684ad6fd2c6e1825ace7def3199262793a149622"
+      ],
+      "LICENSE": [
+        11358,
+        "d645695673349e3947e8e5ae42332d0ac3164cd7"
+      ],
+      "README.md": [
+        3159,
+        "eaf66bf44b4289f6b6a537ca39dc9b0ac1125c8b"
+      ],
+      "am.mvn": [
+        11203,
+        "681910cd1ab6458b61474cdbf0d1ac5e810f7b0d"
+      ],
+      "config.yaml": [
+        2940,
+        "d1300ac79f65d2c5d127bae70ea3e3aaa53cb83c"
+      ],
+      "configuration.json": [
+        472,
+        "798fd2c9e1c91dda739c15511581278d5a5e8c15"
+      ],
+      "model.pt": [
+        880716041,
+        "4fdfb48ed4471777c9a511e96a2acae17f77cac9d709cc756634622769192a64"
+      ],
+      "seg_dict": [
+        8287834,
+        "fb19e07f2870b09b08226a42d7d5d6d26a3f3a16"
+      ],
+      "tokens.json": [
+        93676,
+        "f8bc9c31ab1ba458aee5423fa24164958153f923"
+      ]
+    }
+  },
+  "OpenMOSS-Team/MOSS-Transcribe-Diarize": {
+    "revision": "10304d926740cf5a5cee05a268086e3265197910",
+    "files": {
+      ".eval_results/open_asr_leaderboard.yaml": [
+        1917,
+        "1bd7b119bd3c5cc99e7209b290d64c14287821e8"
+      ],
+      ".gitattributes": [
+        226,
+        "3dcddd35da2ecef8b15d391049f9b7f63e952bf4"
+      ],
+      "README.md": [
+        14124,
+        "5ca582503c59658be22ee87b6e86ad3fa0eb3135"
+      ],
+      "added_tokens.json": [
+        707,
+        "b54f9135e44c1e81047e8d05cb027af8bc039eed"
+      ],
+      "chat_template.jinja": [
+        4762,
+        "9211db1411b2480fd0698b12fb1b34d08449e9f6"
+      ],
+      "config.json": [
+        2335,
+        "87f0b37e0048e8b10b914cfa0dbfe887f96fab01"
+      ],
+      "configuration_moss_transcribe_diarize.py": [
+        2663,
+        "d82c5c6fdfdd408a408c8ad06b8d7149312e32c8"
+      ],
+      "generation_config.json": [
+        107,
+        "70fb308092f1563e0d716b7e1933e44ca3ff438c"
+      ],
+      "merges.txt": [
+        1671853,
+        "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+      ],
+      "model-00000-of-00001.safetensors": [
+        1817113576,
+        "9a0ceb4ab7330357db3ff583dba8d83625d5b733b00e1d55d6970e11b07026c4"
+      ],
+      "model.safetensors.index.json": [
+        65401,
+        "97047f804b673b7f4192d72823262ea790f32208"
+      ],
+      "modeling_moss_transcribe_diarize.py": [
+        15101,
+        "d6c3db9569a1302a24b9b55aacff9934096fb626"
+      ],
+      "preprocessor_config.json": [
+        315,
+        "c876ba478425fdf8bc1d36b35fa165a151284602"
+      ],
+      "processing_moss_transcribe_diarize.py": [
+        10975,
+        "783d899c56b405960b87b9323f09c82ce67acfa5"
+      ],
+      "processor_config.json": [
+        292,
+        "5a3d630b8cb8387a082a36897413f49011180ba6"
+      ],
+      "special_tokens_map.json": [
+        613,
+        "ac23c0aaa2434523c494330aeb79c58395378103"
+      ],
+      "tokenizer.json": [
+        11423222,
+        "bcf03774334462d6e34b5005cb11120a62275f146ee2953e68731ecdbce84fbb"
+      ],
+      "tokenizer_config.json": [
+        503,
+        "f8ef6420f8887c88dc6e100c77f580c462e3b37e"
+      ],
+      "vocab.json": [
+        2776833,
+        "4783fe10ac3adce15ac8f358ef5462739852c569"
+      ]
+    }
+  },
+  "pyannote-community/speaker-diarization-community-1": {
+    "revision": "8a527374977391da736e0daaef26855d949d9685",
+    "files": {
+      "config.yaml": [
+        444,
+        "4022db43960736338378fdb6b5a85cfdae198910"
+      ],
+      "embedding/pytorch_model.bin": [
+        26646242,
+        "6f10ff60898a1d185fa22e1d11e0bfa8a92efec811f11bca48cb8cafebefd929"
+      ],
+      "plda/plda.npz": [
+        133852,
+        "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      ],
+      "plda/xvec_transform.npz": [
+        134376,
+        "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      ],
+      "segmentation/pytorch_model.bin": [
+        5906507,
+        "7ad24338d844fb95985486eb1a464e32d229f6d7a03c9abe60f978bacf3f816e"
+      ]
+    }
+  }
+}

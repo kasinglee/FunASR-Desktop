@@ -1,7 +1,7 @@
 {
   "name": "funasr-desktop",
   "productName": "FunASR Desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local speech transcription and speaker diarization",
   "private": true,
   "type": "module",

@@ -11,7 +11,9 @@ FunASR Desktop 是一个 Windows x64 本地转录工具。用 Electron 选择音
 
 模型加载和音轨解码没有可用的细粒度进度时，应用显示阶段。语音识别可按已完成的语音时长显示百分比，模型下载、复制和批处理使用当前阶段的完成量。进度旁的「运行诊断」可查看与复制后台日志。
 
-Community-1 的首次下载需要在 [模型页面](https://huggingface.co/pyannote/speaker-diarization-community-1) 接受条款，再使用 `hf auth login` 或环境变量 `HF_TOKEN` 登录。模型参数、已安装的 Python 环境和用户导出与应用程序分开保存。卸载时保留这些数据。
+模型管理可按模型选择 ModelScope、Hugging Face 官方或 HF-Mirror。Community-1 还提供 [Hugging Face 社区镜像](https://huggingface.co/pyannote-community/speaker-diarization-community-1)。官方 Community-1 下载需要在 [模型页面](https://huggingface.co/pyannote/speaker-diarization-community-1) 接受条款，再使用 `hf auth login` 或环境变量 `HF_TOKEN` 登录。镜像使用随应用发布的固定版本和文件校验清单，支持断点续传。
+
+模型参数、已安装的 Python 环境和用户导出与应用程序分开保存。卸载时保留这些数据。
 
 ## 开发与发布
 

@@ -41,10 +41,20 @@ test('inventory reuses a complete legacy snapshot in preference to downloading a
   await fs.mkdir(snapshot, { recursive: true });
   await fs.mkdir(managed);
   await fs.writeFile(path.join(snapshot, 'params'), 'cached');
-  const catalog = { assets: { sample: { ms: 'org/test', hf: 'other/test', files: ['params'] } },
-    models: [{ id: 'sample', assets: ['sample'] }] };
-  const [model] = await inventory(catalog, managed, 'hf', [legacy]);
+  const catalog = { assets: {
+    sample: { ms: 'org/test', hf: 'other/test', files: ['params'] },
+    vad: { ms: 'org/vad', files: ['params'] },
+  }, models: [{ id: 'sample', assets: ['sample', 'vad'] }] };
+  let [model] = await inventory(catalog, managed, 'hf', [legacy]);
+  assert.equal(model.primaryPresent, true);
+  assert.equal(model.ready, false);
+  assert.deepEqual(model.sources.map(source => source.id), ['ms']);
+  const dependency = path.join(managed, 'org', 'vad');
+  await fs.mkdir(dependency, { recursive: true });
+  await fs.writeFile(path.join(dependency, 'params'), 'cached vad');
+  [model] = await inventory(catalog, managed, 'hf', [legacy]);
   assert.equal(model.ready, true);
+  assert.deepEqual(model.sources.map(source => source.id), ['ms', 'hf', 'hf-cn']);
   assert.equal(model.managed, false);
   assert.equal(model.locations[0].path, snapshot);
 });

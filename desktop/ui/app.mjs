@@ -22,6 +22,7 @@ let busy = false;
 let currentUpdate;
 let outputFolder = '';
 let logs = [];
+let modelRequest;
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 
 async function action(run) {
@@ -29,20 +30,23 @@ async function action(run) {
   try {
     return await run();
   } catch (error) {
-    $('#notice').textContent = error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '');
+    const message = error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '');
+    if ($('#status-dot').classList.contains('error') && $('#status-text').textContent === message) return undefined;
+    $('#notice').textContent = message;
     $('#notice').hidden = false;
     return undefined;
   }
 }
 
 function go(view) {
-  for (const item of document.querySelectorAll('nav [data-view]')) {
+  for (const item of document.querySelectorAll('[data-view]')) {
     const selected = item.dataset.view === view;
     item.classList.toggle('nav-active', selected);
     if (selected) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
     $('#' + item.dataset.view).hidden = !selected;
   }
+  $('#queue-panel').hidden = view !== 'workspace';
   $('main').scrollTop = 0;
 }
 
@@ -78,7 +82,7 @@ function displayStatus(status) {
 
 function modelHint() {
   const model = activeModels.find(item => item.id === $('#model').value);
-  $('#model-hint').textContent = model ? (model.ready ? '本地参数可用' : '首次使用需下载参数') : '';
+  $('#model-hint').textContent = model ? (model.ready ? '本地可用' : '需下载') : '';
 }
 
 function listModels(value) {
@@ -97,9 +101,10 @@ function listModels(value) {
     const card = element('article', null, 'card model-row');
     const info = element('div');
     const heading = element('div', null, 'model-meta');
-    heading.append(element('h3', model.name), element('span',
-      model.ready ? (model.managed ? '已下载' : '复用共享缓存') : '需要参数', 'model-state' + (model.ready ? ' ready' : '')));
-    info.append(heading, element('p', model.description, 'small'));
+    const status = model.ready ? (model.managed ? '本地可用' : '复用本地缓存')
+      : model.primaryPresent ? '本体已就绪 · 缺少依赖' : '需要参数';
+    heading.append(element('h3', model.name), element('span', status, 'model-state' + (model.ready ? ' ready' : '')));
+    info.append(heading);
     if (model.locations.some(item => item.path)) {
       const details = element('details', null, 'model-location');
       details.append(element('summary', '本地参数位置'));
@@ -107,14 +112,28 @@ function listModels(value) {
       info.append(details);
     }
     const actions = element('div', null, 'actions');
-    actions.append(button(model.ready ? '更新' : '下载', () => modelAction('model-download', model.id, model.ready),
-      'model-action' + (model.ready ? '' : ' primary')));
+    const verb = model.ready ? '更新' : model.primaryPresent ? '补齐依赖' : '下载';
+    actions.append(button(verb, () => selectModelSource(model, verb), 'model-action' + (model.ready ? '' : ' primary')));
     if (model.managed) actions.append(button('移除', () => modelAction('model-delete', model.id), 'model-action quiet'));
     card.append(info, actions);
     return card;
   }));
   modelHint();
   controls();
+}
+
+function selectModelSource(model, verb) {
+  modelRequest = { id: model.id, update: model.ready };
+  $('#model-source-title').textContent = verb + ' · ' + model.name;
+  const select = $('#model-source');
+  select.replaceChildren(...model.sources.map(source => {
+    const option = element('option', source.label);
+    option.value = source.id;
+    return option;
+  }));
+  select.value = model.defaultSource;
+  $('#confirm-model-source').textContent = verb;
+  $('#model-source-dialog').showModal();
 }
 
 async function refresh() { listModels(await api.invoke('models')); }
@@ -213,11 +232,15 @@ function showUpdate(update) {
   $('#update-status').textContent = update ? '可更新至 v' + update.version : '当前版本 v' + currentVersion;
   $('#update-detail').textContent = update ? (canInstall ? '更新后会自动重启' : '可在发布页下载 Windows 安装包') : '未发现更高版本';
   $('#install-update').hidden = !update || !canInstall;
-  $('#update-banner').hidden = !update;
-  if (update) $('#update-banner span').textContent = '发现新版 v' + update.version;
+  const shortcut = $('#update-shortcut');
+  shortcut.hidden = !update;
+  if (update) {
+    shortcut.title = '可更新至 v' + update.version;
+    shortcut.setAttribute('aria-label', '查看 v' + update.version + ' 更新');
+  }
 }
 
-for (const item of document.querySelectorAll('nav [data-view]')) item.onclick = () => go(item.dataset.view);
+for (const item of document.querySelectorAll('[data-view]')) item.onclick = () => go(item.dataset.view);
 $('#pick-files').onclick = () => action(() => addMedia('pick-media', 'files'));
 $('#pick-folder').onclick = () => action(() => addMedia('pick-media', 'folder'));
 $('#clear-queue').onclick = () => { media.clear(); queue(); };
@@ -264,7 +287,6 @@ $('#export-result').onclick = () => $('#export-dialog').showModal();
 $('#close-export').onclick = () => $('#export-dialog').close();
 $('#manual-format').onchange = () => {
   const format = $('#manual-format').value;
-  $('#ai-note').hidden = format !== 'AI';
   $('#manual-merge-field').hidden = !['TXT', 'AI'].includes(format);
 };
 $('#save-export').onclick = () => action(async () => {
@@ -274,6 +296,12 @@ $('#save-export').onclick = () => action(async () => {
   showSaved(await api.invoke('export', $('#manual-format').value, folder, $('#manual-merge').checked));
 });
 $('#refresh-models').onclick = () => action(refresh);
+$('#close-model-source').onclick = () => $('#model-source-dialog').close();
+$('#confirm-model-source').onclick = () => {
+  const source = $('#model-source').value;
+  $('#model-source-dialog').close();
+  modelAction('model-download', modelRequest.id, modelRequest.update, source);
+};
 $('#open-models').onclick = () => action(async () => {
   const error = await api.invoke('open-model-root');
   if (error) throw new Error(error);
@@ -296,7 +324,11 @@ $('#check-update').onclick = () => action(async () => {
 });
 $('#release-page').onclick = () => action(() => api.invoke('release-page'));
 $('#install-update').onclick = () => action(() => api.invoke('apply-update'));
-$('#update-banner button').onclick = () => { go('settings'); showUpdate(currentUpdate); };
+$('#update-shortcut').onclick = () => {
+  if (!currentUpdate) return;
+  go('settings');
+  $(canInstall && !busy ? '#install-update' : '#release-page').focus();
+};
 
 api.on('status', displayStatus);
 api.on('log', line => {

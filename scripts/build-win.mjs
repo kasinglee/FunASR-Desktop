@@ -14,6 +14,7 @@ const dist = path.join(root, 'dist');
 const unpacked = path.join(dist, 'win-unpacked');
 const scratch = path.join(root, 'stage');
 const compiled = path.join(unpacked, 'resources', 'app');
+const icon = path.join(root, 'desktop', 'ui', 'FunASR.ico');
 const csc = path.join(process.env.SystemRoot || 'C:/Windows', 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe');
 const uvVersion = '0.13.14';
 const uvHash = '6590eab7ee7abf178b34ac8213e3b9ecff61c79c04a4f84cc381481cd0269113';
@@ -55,7 +56,7 @@ async function compile(output, payload) {
     `[assembly: System.Reflection.AssemblyFileVersion("${pkg.version}.0")]`,
   ].join('\n'));
   const args = ['/nologo', '/optimize+', '/target:winexe', '/platform:x64', '/codepage:65001',
-    '/win32icon:' + path.join(root, 'windows', 'FunASR.ico'),
+    '/win32icon:' + icon,
     '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll', '/reference:System.IO.Compression.dll',
     '/out:' + output, path.join(root, 'windows', 'Installer.cs'), versionFile];
   if (payload) args.push('/resource:' + payload + ',FunASR.Payload.zip',
@@ -74,7 +75,7 @@ await fs.cp(electron, unpacked, { recursive: true,
 const executable = path.join(unpacked, 'FunASR Desktop.exe');
 await fs.rename(path.join(unpacked, 'electron.exe'), executable);
 await rcedit(executable, {
-  icon: path.join(root, 'windows', 'FunASR.ico'), 'file-version': pkg.version, 'product-version': pkg.version,
+  icon, 'file-version': pkg.version, 'product-version': pkg.version,
   'version-string': { ProductName: 'FunASR Desktop', FileDescription: 'FunASR Desktop', CompanyName: 'kasinglee' },
 });
 await fs.mkdir(compiled, { recursive: true });
@@ -82,7 +83,6 @@ await fs.writeFile(path.join(compiled, 'package.json'), JSON.stringify({
   name: pkg.name, productName: pkg.productName, version: pkg.version, type: pkg.type, main: pkg.main,
 }, null, 2));
 await fs.cp(path.join(root, 'desktop'), path.join(compiled, 'desktop'), { recursive: true });
-await fs.copyFile(path.join(root, 'windows', 'FunASR.ico'), path.join(compiled, 'desktop', 'FunASR.ico'));
 await fs.cp(path.join(root, 'backend'), path.join(unpacked, 'resources', 'backend'), {
   recursive: true, filter: file => path.basename(file) !== '__pycache__',
 });

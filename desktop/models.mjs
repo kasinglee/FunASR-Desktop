@@ -15,16 +15,32 @@ export function inside(parent, child) {
   return relative === '' || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep));
 }
 
+export const sourceLabels = {
+  ms: 'ModelScope（国内）',
+  hf: 'Hugging Face 官方',
+  'hf-cn': 'HF-Mirror（国内镜像）',
+  'hf-community': 'Hugging Face 社区镜像',
+};
+
+function repo(asset, source) {
+  if (source === 'hf-cn') return asset['hf-community'] ?? asset.hf;
+  return asset[source];
+}
+
+export function sourceFor(asset, preferred) {
+  return [...new Set([preferred, 'ms', 'hf-community', 'hf', 'hf-cn'])].find(source => repo(asset, source));
+}
+
 export function canonical(root, asset, source) {
-  return path.join(root, asset.local ?? asset[source]);
+  return path.join(root, asset.local ?? repo(asset, source));
 }
 
 function variants(root, asset, provider) {
-  const repo = asset[provider];
-  if (!repo) return [];
-  const cache = path.join(root, 'models--' + repo.replaceAll('/', '--'), 'snapshots');
+  const remote = repo(asset, provider);
+  if (!remote) return [];
+  const cache = path.join(root, 'models--' + remote.replaceAll('/', '--'), 'snapshots');
   return [canonical(root, asset, provider),
-    path.join(root, 'models', repo.replaceAll('/', '--'), 'snapshots', 'master'), cache];
+    path.join(root, 'models', remote.replaceAll('/', '--'), 'snapshots', 'master'), cache];
 }
 
 export async function complete(folder, asset) {
@@ -46,7 +62,7 @@ export function sharedRoots() {
 }
 
 export async function copies(asset, root, preference, includeShared = true, additional = []) {
-  const providers = [...new Set([preference, 'ms', 'hf'])];
+  const providers = [...new Set([preference, ...Object.keys(sourceLabels)])];
   const roots = [root, ...(includeShared ? [...additional, ...sharedRoots()] : [])];
   const results = new Map();
   for (const base of new Set(roots)) {
@@ -73,11 +89,20 @@ export async function copies(asset, root, preference, includeShared = true, addi
 export async function inventory(catalog, root, source, additional) {
   const assets = new Map(await Promise.all(Object.entries(catalog.assets).map(async ([id, asset]) =>
     [id, await copies(asset, root, source, true, additional)])));
-  return catalog.models.map(model => ({
-    ...model, ready: model.assets.every(id => assets.get(id).length),
-    managed: assets.get(model.id).some(copy => copy.managed),
-    locations: model.assets.map(id => ({ id, ...assets.get(id)[0] })),
-  }));
+  return catalog.models.map(model => {
+    const missingAssets = model.assets.filter(id => !assets.get(id).length);
+    const primaryPresent = assets.get(model.id).length > 0;
+    const requestedAssets = primaryPresent && missingAssets.length ? missingAssets : [model.id];
+    const sources = Object.entries(sourceLabels)
+      .filter(([provider]) => requestedAssets.some(id => repo(catalog.assets[id], provider)))
+      .map(([id, label]) => ({ id, label }));
+    return {
+      id: model.id, name: model.name, ready: missingAssets.length === 0, primaryPresent, sources,
+      defaultSource: sourceFor(catalog.assets[requestedAssets[0]], source),
+      managed: assets.get(model.id).some(copy => copy.managed),
+      locations: model.assets.map(id => ({ id, ...assets.get(id)[0] })),
+    };
+  });
 }
 
 export async function sha256(file) {

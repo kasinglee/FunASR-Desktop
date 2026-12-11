@@ -7,7 +7,7 @@
     "vad": {"ms":"iic/speech_fsmn_vad_zh-cn-16k-common-pytorch","files":["config.yaml","model.pt","am.mvn"]},
     "punc": {"ms":"iic/punc_ct-transformer_cn-en-common-vocab471067-large","files":["config.yaml","model.pt","tokens.json"]},
     "moss": {"hf":"OpenMOSS-Team/MOSS-Transcribe-Diarize","files":["config.json","tokenizer.json","model-00000-of-00001.safetensors","modeling_moss_transcribe_diarize.py","processing_moss_transcribe_diarize.py","configuration_moss_transcribe_diarize.py"]},
-    "community": {"hf":"pyannote/speaker-diarization-community-1","local":"pyannote-community/speaker-diarization-community-1","files":["config.yaml","segmentation/pytorch_model.bin","embedding/pytorch_model.bin","plda/plda.npz","plda/xvec_transform.npz"]}
+    "community": {"hf":"pyannote/speaker-diarization-community-1","hf-community":"pyannote-community/speaker-diarization-community-1","local":"pyannote-community/speaker-diarization-community-1","files":["config.yaml","segmentation/pytorch_model.bin","embedding/pytorch_model.bin","plda/plda.npz","plda/xvec_transform.npz"]}
   },
   "models": [
     {"id":"sense","name":"SenseVoiceSmall","description":"轻量多语言识别，适合快速转录。","assets":["sense","vad"]},

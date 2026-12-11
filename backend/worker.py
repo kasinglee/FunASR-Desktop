@@ -1,5 +1,6 @@
 """Local ASR worker. Standard output carries JSON events prefixed with ASR_EVENT."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,7 +9,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from time import monotonic
 import traceback
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 from timestamps import _build_srt_entries, _normalize_to_segments
 
@@ -19,13 +23,76 @@ def emit(kind, **fields):
     print("ASR_EVENT " + json.dumps({"kind": kind, **fields}, ensure_ascii=False), flush=True)
 
 
+def matches_manifest(file, size, expected):
+    if not file.is_file() or file.stat().st_size != size:
+        return False
+    with file.open("rb") as stream:
+        if len(expected) == 64:
+            return hashlib.file_digest(stream, "sha256").hexdigest() == expected
+        blob = hashlib.sha1(f"blob {size}\0".encode("ascii"))
+        while chunk := stream.read(1024 * 1024):
+            blob.update(chunk)
+        return blob.hexdigest() == expected
+
+
+def fetch_mirror(asset, target, source, label):
+    repo = asset.get("hf-community", asset["hf"])
+    manifest = Path(__file__).with_name("hf-mirrors.json")
+    pinned = json.loads(manifest.read_text(encoding="utf-8"))[repo]
+    endpoint = "https://hf-mirror.com" if source == "hf-cn" else "https://huggingface.co"
+    base = f"{endpoint}/{quote(repo)}/resolve/{pinned['revision']}/"
+    total = sum(size for size, _ in pinned["files"].values())
+    completed = 0
+    last_report = 0
+    for relative, (size, expected) in pinned["files"].items():
+        file = target / relative
+        if not matches_manifest(file, size, expected):
+            file.parent.mkdir(parents=True, exist_ok=True)
+            partial = file.with_name(file.name + ".partial")
+            if not matches_manifest(partial, size, expected):
+                start = partial.stat().st_size if partial.exists() else 0
+                if start >= size:
+                    partial.unlink(missing_ok=True)
+                    start = 0
+                headers = {"Range": f"bytes={start}-"} if start else {}
+                with urlopen(Request(base + quote(relative), headers=headers), timeout=45) as response:
+                    if response.status == 206:
+                        match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", response.headers.get("Content-Range", ""))
+                        if not match or int(match[1]) != start or int(match[3]) != size:
+                            raise RuntimeError(f"镜像返回的文件范围无效：{relative}")
+                    else:
+                        start = 0
+                    received = start
+                    with partial.open("ab" if start else "wb") as output:
+                        while chunk := response.read(1024 * 1024):
+                            received += len(chunk)
+                            if received > size:
+                                raise RuntimeError(f"镜像文件超过预期大小：{relative}")
+                            output.write(chunk)
+                            now = monotonic()
+                            if now - last_report > 0.25:
+                                emit("status", message=f"{label} · {relative}", current=completed + received, total=total)
+                                last_report = now
+                if received != size:
+                    raise RuntimeError(f"镜像文件尚未下载完整：{relative}，重试可继续。")
+                if not matches_manifest(partial, size, expected):
+                    partial.unlink()
+                    raise RuntimeError(f"镜像文件校验失败：{relative}")
+            partial.replace(file)
+        completed += size
+        emit("status", message=f"{label} · {relative}", current=completed, total=total)
+
+
 def download(request):
     asset = request["asset"]
     target = Path(request["target"])
     target.mkdir(parents=True, exist_ok=True)
     source = request["source"]
-    emit("status", message=f"正在从 {source} 获取 {asset[source]}")
-    if source == "hf":
+    source_label = request.get("sourceLabel", source)
+    emit("status", message=f"正在连接 {source_label}")
+    if source in ("hf-cn", "hf-community"):
+        fetch_mirror(asset, target, source, source_label)
+    elif source == "hf":
         from huggingface_hub import snapshot_download
         from huggingface_hub.errors import GatedRepoError
         from tqdm.auto import tqdm
@@ -38,13 +105,13 @@ def download(request):
                          current=self.n, total=self.total)
 
         options = {"local_dir": str(target), "ignore_patterns": ["*.png", "*.jpg", "*.mp3", "example/*", "examples/*"],
-                   "tqdm_class": FilesProgress}
-        if asset.get("local", "").startswith("pyannote"):
+                   "endpoint": "https://huggingface.co", "tqdm_class": FilesProgress}
+        if "hf-community" in asset:
             options["allow_patterns"] = asset["files"]
         try:
             snapshot_download(asset["hf"], **options)
         except GatedRepoError as exc:
-            raise RuntimeError("请在 Hugging Face 接受 Community-1 条款，然后用 hf auth login 或 HF_TOKEN 登录。") from exc
+            raise RuntimeError("官方 Community-1 需要在 Hugging Face 接受条款并登录。可从模型管理选择已校验的社区镜像。") from exc
     else:
         from modelscope.hub.snapshot_download import snapshot_download
         snapshot_download(asset["ms"], local_dir=str(target), max_workers=4,
